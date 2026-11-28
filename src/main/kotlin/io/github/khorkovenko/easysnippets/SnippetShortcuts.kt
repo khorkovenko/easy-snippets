@@ -20,7 +20,8 @@ private const val PLUGIN_ID = "io.github.khorkovenko.easysnippets"
  * are registered as actions "Easy Snippets: <description>", so Settings | Keymap lists those and nothing else.
  */
 object SnippetShortcuts {
-    private const val PREFIX = "EasySnippets.Run."
+    const val ACTION_ID_PREFIX = "EasySnippets.Run."
+    private const val PREFIX = ACTION_ID_PREFIX
 
     fun actionId(item: SnippetItem): String = PREFIX + item.id
 

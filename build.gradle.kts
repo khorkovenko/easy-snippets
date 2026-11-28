@@ -5,7 +5,7 @@ plugins {
 }
 
 group = "io.github.khorkovenko.easysnippets"
-version = "1.0.6"
+version = "1.0.0"
 
 repositories {
     mavenCentral()
@@ -36,23 +36,17 @@ intellijPlatform {
             untilBuild = provider { null } // no upper bound
         }
         changeNotes = """
-            <p><b>1.0.6</b>: the shortcut opens a popup of the favourites only; the terminal button still lists every
-            command.</p>
-            <p><b>1.0.5</b>: the Easy Snippets popup and the Insert Snippet popup open right under the toolbar button
-            that was clicked, also where the toolbar does not pass the button along with the click.</p>
-            <p><b>1.0.4</b>: the Easy Snippets popup lists every command, the favourites first and the rest under the
-            names of their folders. It opens under the button that was clicked, or at the mouse pointer when opened by
-            the shortcut, instead of the middle of the screen.</p>
-            <p><b>1.0.3</b>: every row of the tree starts with a star to click: a filled one removes the item from the
-            favourites, a hollow one adds it.</p>
-            <p><b>1.0.2</b>: a Remove All Favourites button (crossed star) on the toolbar unstars every command and
-            folder at once.</p>
-            <p><b>1.0.1</b>: the favourite star is shown at the start of a row, and starred items are listed in a
-            Favourites folder at the top of the tree while there are any. An Insert Snippet button on the prompt inputs
-            of AI Assistant and of agent sessions types the chosen command into the input; the terminal's context menu
-            opens the favourites popup.</p>
-            <p><b>1.0.0</b>: first release. Terminal commands in folders or at the top level, a shortcut popup,
-            a shortcut per command, grouping of selected commands into a folder and sequential runs.</p>
+            <p><b>1.0.0</b>: first release.</p>
+            <ul>
+                <li>Terminal commands in folders or at the top level, grouping of selected commands into a folder,
+                    chained commands and sequential runs</li>
+                <li>Favourites: a star to click at the start of every row, a Favourites folder at the top of the tree
+                    and a button that removes all favourites</li>
+                <li>A favourites popup on one shortcut, at the mouse pointer and also while the terminal has the focus;
+                    the button in the terminal lists every command under the button</li>
+                <li>A shortcut per command, also in the terminal</li>
+                <li>An Insert Snippet button on the prompt inputs of AI Assistant and of agent sessions</li>
+            </ul>
         """.trimIndent()
     }
 

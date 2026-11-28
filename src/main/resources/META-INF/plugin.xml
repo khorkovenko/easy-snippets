@@ -50,6 +50,11 @@
     </extensions>
 
 
+    <extensions defaultExtensionNs="org.jetbrains.plugins.terminal">
+        <!-- Keep the plugin's shortcuts working while the reworked terminal has the focus -->
+        <allowedActionsProvider implementation="io.github.khorkovenko.easysnippets.EasySnippetsTerminalAllowedActions"/>
+    </extensions>
+
     <applicationListeners>
         <listener class="io.github.khorkovenko.easysnippets.SnippetShortcutsUnloader"
                   topic="com.intellij.ide.plugins.DynamicPluginListener"/>
