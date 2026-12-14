@@ -122,7 +122,9 @@ fun showNearInvoker(popup: JBPopup, e: AnActionEvent) {
         return
     }
     val pointer = MouseInfo.getPointerInfo()?.location
-    val window = pointer?.let { windowAt(it) }
+    // Only a window of the IDE frame the action was invoked in: with several projects open, the pointer may be over
+    // another project's window (or one hidden behind this one), and the popup must not jump there
+    val window = pointer?.let { windowAt(it, invokerWindow(e)) }
     if (pointer != null && window != null) {
         POPUP_LOG.info("Easy Snippets popup: at the mouse pointer (${e.place}, ${e.inputEvent?.javaClass?.simpleName})")
         val local = Point(pointer).also { SwingUtilities.convertPointFromScreen(it, window) }
@@ -149,7 +151,7 @@ private fun clickedButton(e: AnActionEvent): JComponent? {
         }
     }
     val pointer = MouseInfo.getPointerInfo()?.location ?: return null
-    val window = windowAt(pointer) ?: return null
+    val window = windowAt(pointer, invokerWindow(e)) ?: return null
     val local = Point(pointer).also { SwingUtilities.convertPointFromScreen(it, window) }
     return SwingUtilities.getDeepestComponentAt(window, local.x, local.y)?.let { buttonAround(it) }
 }
@@ -165,9 +167,35 @@ private fun buttonAround(component: Component): JComponent? {
     return null
 }
 
-/** The topmost showing IDE window under the point: a popup or dialog before the frame under it. */
-private fun windowAt(point: Point): Window? =
-    Window.getWindows().filter { it.isShowing && it.bounds.contains(point) }.maxByOrNull { if (it.owner != null) 1 else 0 }
+/** The topmost showing window under the point that belongs to [invoker] (it or a popup or dialog of it), if any. */
+private fun windowAt(point: Point, invoker: Window?): Window? {
+    invoker ?: return null
+    return Window.getWindows()
+        .filter { it.isShowing && it.bounds.contains(point) && belongsTo(it, invoker) }
+        .maxByOrNull { if (it.owner != null) 1 else 0 }
+}
+
+private fun belongsTo(window: Window, invoker: Window): Boolean {
+    var w: Window? = window
+    while (w != null) {
+        if (w === invoker) return true
+        w = w.owner
+    }
+    return false
+}
+
+/**
+ * The IDE frame the action was invoked in: the window of the focused component, else the project's own frame.
+ * Never another project's window.
+ */
+private fun invokerWindow(e: AnActionEvent): Window? {
+    val component = e.getData(com.intellij.openapi.actionSystem.PlatformDataKeys.CONTEXT_COMPONENT)
+        ?: (e.inputEvent?.component)
+    var window = component?.let { SwingUtilities.getWindowAncestor(it) ?: it as? Window }
+    // A popup or dialog belongs to the frame that owns it
+    while (window != null && window.owner != null && window !is java.awt.Frame) window = window.owner
+    return window ?: e.project?.let { com.intellij.openapi.wm.WindowManager.getInstance().getFrame(it) }
+}
 
 fun simpleAction(text: String, icon: Icon?, perform: () -> Unit): AnAction = object : DumbAwareAction() {
     init {
